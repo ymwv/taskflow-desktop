@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+@theme {
+  /* Pastel color palette */
+  --color-cream: #faf7f5;
+  --color-cream-light: #fdfcfb;
+  --color-surface: rgba(255, 255, 255, 0.65);
+  --color-surface-glass: rgba(255, 255, 255, 0.25);
+  --color-text: #4a4a5a;
+  --color-text-muted: #9a9aaa;
+  --color-text-light: #b8b8c8;
+
+  --color-pink: #f4a4b4;
+  --color-pink-light: #fce4ec;
+  --color-purple: #d4c4e0;
+  --color-purple-light: #ede7f6;
+  --color-blue: #a8d0e6;
+  --color-blue-light: #e3f2fd;
+  --color-green: #b4dcc4;
+  --color-green-light: #e8f5e9;
+  --color-yellow: #fce7ae;
+  --color-yellow-light: #fff8e1;
+  --color-peach: #ffccbc;
+  --color-peach-light: #fff3e0;
+  --color-mint: #c8e6c9;
+  --color-mint-light: #e8f5e9;
+  --color-sky: #bbdefb;
+  --color-sky-light: #e3f2fd;
+  --color-lavender: #d1c4e9;
+  --color-lavender-light: #ede7f6;
+  --color-coral: #ffccbc;
+  --color-coral-light: #fbe9e7;
+
+  /* Priority colors */
+  --color-priority-high: #e91e63;
+  --color-priority-high-bg: #fce4ec;
+  --color-priority-medium: #f9a825;
+  --color-priority-medium-bg: #fff8e1;
+  --color-priority-low: #4caf50;
+  --color-priority-low-bg: #e8f5e9;
+
+  /* Shadows */
+  --shadow-card: 0 4px 20px rgba(74, 74, 90, 0.06);
+  --shadow-card-hover: 0 12px 40px rgba(74, 74, 90, 0.12);
+  --shadow-soft: 0 2px 12px rgba(74, 74, 90, 0.04);
+  --shadow-glow-pink: 0 0 40px rgba(244, 164, 180, 0.3);
+  --shadow-glow-blue: 0 0 40px rgba(168, 208, 230, 0.3);
+
+  /* Fonts */
+  --font-title: "Fredoka", "Nunito", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+
+  /* Radii */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Custom animations */
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-float-slow: float 8s ease-in-out infinite;
+  --animate-pulse-soft: pulse-soft 3s ease-in-out infinite;
+  --animate-gradient-shift: gradient-shift 15s ease infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(5deg); }
+  }
+
+  @keyframes pulse-soft {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+
+  @keyframes gradient-shift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+}
+
+/* Base styles */
+@layer base {
+  html {
+    font-family: var(--font-body);
+    color: var(--color-text);
+    background-color: var(--color-cream);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: var(--color-pink-light);
+    color: var(--color-priority-high);
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-text-light);
+    border-radius: var(--radius-full);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-text-muted);
+  }
+}
+
+/* Utility classes */
+@layer utilities {
+  .perspective-1200 {
+    perspective: 1200px;
+  }
+
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  .backface-hidden {
+    backface-visibility: hidden;
+  }
+
+  .glass {
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .glass-strong {
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+  }
+
+  .text-shadow-sm {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  }
+
+  .gradient-mesh {
+    background:
+      radial-gradient(at 40% 20%, hsla(340, 60%, 85%, 0.3) 0px, transparent 50%),
+      radial-gradient(at 80% 0%, hsla(200, 60%, 85%, 0.3) 0px, transparent 50%),
+      radial-gradient(at 0% 50%, hsla(260, 60%, 85%, 0.3) 0px, transparent 50%),
+      radial-gradient(at 80% 50%, hsla(160, 60%, 85%, 0.3) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, hsla(30, 60%, 85%, 0.3) 0px, transparent 50%);
+    background-size: 200% 200%;
+    animation: gradient-shift 15s ease infinite;
+  }
+}
