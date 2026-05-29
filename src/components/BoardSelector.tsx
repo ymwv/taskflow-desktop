@@ -13,6 +13,7 @@ import {
   Trash2,
   Calendar,
   Palette,
+  Pencil,
 } from "lucide-react";
 
 const THEME_COLORS = [
@@ -29,6 +30,12 @@ interface Props {
   onCreate: (
     name: string,
     emoji: string,
+    description: string,
+    themeColor: string
+  ) => void;
+  onEdit: (
+    id: number,
+    name: string,
     description: string,
     themeColor: string
   ) => void;
@@ -59,7 +66,7 @@ export interface BoardSelectorHandle {
 }
 
 export const BoardSelector = forwardRef<BoardSelectorHandle, Props>(function BoardSelector(
-  { boards, onSelect, onCreate, onDelete },
+  { boards, onSelect, onCreate, onEdit, onDelete },
   ref
 ) {
   const [name, setName] = useState("");
@@ -69,6 +76,9 @@ export const BoardSelector = forwardRef<BoardSelectorHandle, Props>(function Boa
   const [search, setSearch] = useState("");
   const [menuOpenId, setMenuOpenId] = useState<number | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  // Editing state
+  const [editingBoard, setEditingBoard] = useState<Board | null>(null);
 
   const filteredBoards = useMemo(() => {
     if (!search.trim()) return boards;
@@ -85,23 +95,57 @@ export const BoardSelector = forwardRef<BoardSelectorHandle, Props>(function Boa
     [boards]
   );
 
-  const handleCreate = () => {
-    if (!name.trim()) return;
-    onCreate(name.trim(), "☁️", description.trim(), themeColor);
+  const isEditMode = editingBoard !== null;
+
+  const resetForm = () => {
     setName("");
     setDescription("");
     setThemeColor("pink");
-    setShowModal(false);
   };
 
-  const openModal = () => {
-    setName("");
-    setDescription("");
-    setThemeColor("pink");
+  const openCreateModal = () => {
+    setEditingBoard(null);
+    resetForm();
     setShowModal(true);
   };
 
-  useImperativeHandle(ref, () => ({ openModal }));
+  const openEditModal = (board: Board) => {
+    setEditingBoard(board);
+    setName(board.name);
+    setDescription(board.description);
+    setThemeColor(board.theme_color);
+    setShowModal(true);
+  };
+
+  const handleConfirm = () => {
+    if (!name.trim()) return;
+    if (isEditMode && editingBoard) {
+      onEdit(editingBoard.id, name.trim(), description.trim(), themeColor);
+    } else {
+      onCreate(name.trim(), "☁️", description.trim(), themeColor);
+    }
+    resetForm();
+    setEditingBoard(null);
+    setShowModal(false);
+  };
+
+  const handleCloseModal = () => {
+    resetForm();
+    setEditingBoard(null);
+    setShowModal(false);
+  };
+
+  const handleDeleteFromModal = () => {
+    if (!editingBoard) return;
+    if (confirm("确定要删除这个看板吗？此操作不可撤销。")) {
+      onDelete(editingBoard.id);
+      resetForm();
+      setEditingBoard(null);
+      setShowModal(false);
+    }
+  };
+
+  useImperativeHandle(ref, () => ({ openModal: openCreateModal }));
 
   // Close dropdown menu when clicking outside
   useEffect(() => {
@@ -157,7 +201,7 @@ export const BoardSelector = forwardRef<BoardSelectorHandle, Props>(function Boa
         </div>
         <motion.button
           className="flex items-center justify-center gap-2 h-11 px-5 rounded-2xl bg-linear-to-r from-pink to-purple text-white text-sm font-medium shadow-md shadow-pink/20"
-          onClick={openModal}
+          onClick={openCreateModal}
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
         >
@@ -236,17 +280,15 @@ export const BoardSelector = forwardRef<BoardSelectorHandle, Props>(function Boa
                         transition={springs.snappy}
                       >
                         <button
-                          className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-red-500 hover:bg-red-50 transition-colors"
+                          className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-text hover:bg-white/60 transition-colors"
                           onClick={(e) => {
                             e.stopPropagation();
-                            if (confirm("确定要删除这个看板吗？")) {
-                              onDelete(board.id);
-                            }
                             setMenuOpenId(null);
+                            openEditModal(board);
                           }}
                         >
-                          <Trash2 className="w-4 h-4" />
-                          删除看板
+                          <Pencil className="w-4 h-4" />
+                          编辑看板
                         </button>
                       </motion.div>
                     )}
@@ -285,11 +327,11 @@ export const BoardSelector = forwardRef<BoardSelectorHandle, Props>(function Boa
         })}
       </motion.div>
 
-      {/* Create Board Modal */}
+      {/* Create / Edit Board Modal */}
       <SpringModal
         isOpen={showModal}
-        onClose={() => setShowModal(false)}
-        title="新建看板"
+        onClose={handleCloseModal}
+        title={isEditMode ? "编辑看板" : "新建看板"}
       >
         <div className="space-y-4">
           <div>
@@ -339,23 +381,35 @@ export const BoardSelector = forwardRef<BoardSelectorHandle, Props>(function Boa
             </div>
           </div>
         </div>
-        <div className="flex justify-end gap-3 mt-6">
-          <motion.button
-            className="px-5 h-10 rounded-full text-sm font-medium text-text-muted hover:bg-white/40 transition-colors"
-            onClick={() => setShowModal(false)}
-            whileTap={{ scale: 0.95 }}
-          >
-            取消
-          </motion.button>
-          <motion.button
-            className="px-5 h-10 rounded-full text-sm font-medium text-white bg-linear-to-r from-pink to-purple shadow-md disabled:opacity-50"
-            onClick={handleCreate}
-            disabled={!name.trim()}
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-          >
-            创建看板
-          </motion.button>
+        <div className="flex justify-between items-center mt-6">
+          {isEditMode && (
+            <motion.button
+              className="flex items-center gap-1.5 px-4 h-10 rounded-full text-sm font-medium text-red-500 hover:bg-red-50 transition-colors"
+              onClick={handleDeleteFromModal}
+              whileTap={{ scale: 0.95 }}
+            >
+              <Trash2 className="w-4 h-4" />
+              删除看板
+            </motion.button>
+          )}
+          <div className="flex gap-3 ml-auto">
+            <motion.button
+              className="px-5 h-10 rounded-full text-sm font-medium text-text-muted hover:bg-white/40 transition-colors"
+              onClick={handleCloseModal}
+              whileTap={{ scale: 0.95 }}
+            >
+              取消
+            </motion.button>
+            <motion.button
+              className="px-5 h-10 rounded-full text-sm font-medium text-white bg-linear-to-r from-pink to-purple shadow-md disabled:opacity-50"
+              onClick={handleConfirm}
+              disabled={!name.trim()}
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+            >
+              {isEditMode ? "保存" : "创建看板"}
+            </motion.button>
+          </div>
         </div>
       </SpringModal>
     </motion.div>

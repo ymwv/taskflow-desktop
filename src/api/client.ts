@@ -6,6 +6,8 @@ export const getBoards = () => invoke<Board[]>("list_boards");
 export const getBoard = (id: number) => invoke<Board>("get_board", { id });
 export const createBoard = (name: string, emoji: string, description: string, themeColor: string) =>
   invoke<Board>("create_board", { name, emoji, description, themeColor });
+export const updateBoard = (id: number, data: { name?: string; emoji?: string; description?: string; themeColor?: string }) =>
+  invoke<Board>("update_board", { id, data });
 export const deleteBoard = (id: number) => invoke<void>("delete_board", { id });
 
 // Lists

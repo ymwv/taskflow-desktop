@@ -44,6 +44,17 @@ export default function App() {
     setActiveBoard(board);
   };
 
+  const handleEditBoard = async (
+    id: number,
+    name: string,
+    description: string,
+    themeColor: string
+  ) => {
+    const updated = await api.updateBoard(id, { name, description, themeColor });
+    setBoards((prev) => prev.map((b) => (b.id === id ? updated : b)));
+    if (activeBoard?.id === id) setActiveBoard(updated);
+  };
+
   const handleDeleteBoard = async (id: number) => {
     await api.deleteBoard(id);
     setBoards((prev) => prev.filter((b) => b.id !== id));
@@ -105,6 +116,7 @@ export default function App() {
                 boards={boards}
                 onSelect={setActiveBoard}
                 onCreate={handleCreateBoard}
+                onEdit={handleEditBoard}
                 onDelete={handleDeleteBoard}
               />
             </motion.div>
